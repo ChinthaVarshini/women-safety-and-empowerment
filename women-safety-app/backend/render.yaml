@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: women-safety-backend
+    env: python3
+    buildCommand: pip install -r requirements.txt
+    startCommand: python start.py
+    envVars:
+      - key: FLASK_ENV
+        value: production

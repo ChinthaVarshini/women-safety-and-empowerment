@@ -1,14 +1,17 @@
+import os
 from flask import Flask, jsonify, request, send_from_directory
 from twilio.rest import Client
 from datetime import datetime
+from flask_cors import CORS
 
-app = Flask(__name__, static_folder='../frontend', static_url_path='/')
+app = Flask(__name__,
+            static_folder='../frontend',
+            static_url_path='')
+CORS(app)  # Enable CORS for all routes
 
 contacts = [
     {'name': 'Emergency Contact 1', 'phone': '+911234567890'},
-    {'name': 'Emergency Contact 2', 'phone': '+919876543210'},
-    {'name': 'Emergency Contact 3', 'phone': '+911111111111'},
-    {'name': 'Emergency Contact 4', 'phone': '+912222222222'}
+    {'name': 'Emergency Contact 2', 'phone': '+919876543210'}
 ]  # Pre-loaded demo contacts
 emergency_numbers = ['+91100', '+91101', '+91102']  # Police, Fire, Ambulance (India)
 
@@ -228,4 +231,6 @@ def get_live_location(session_id):
 
 
 if __name__ == '__main__':
-    app.run(host='127.0.0.1', debug=True)
+    # For production deployment
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=False)
