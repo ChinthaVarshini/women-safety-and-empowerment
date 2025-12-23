@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Women Safety App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ Women Safety App</h1>
+        <p>Your safety is our priority. Shake your device to trigger SOS automatically.</p>
+        <div class="button-grid">
+            <button id="sos-button">🚨 SOS - Send Alert</button>
+            <button id="police-button">🚔 Call Police</button>
+            <button id="voice-detect-button">🎤 Voice Detection</button>
+        </div>
+        <div id="status"></div>
+
+        <h2>Emergency Contacts</h2>
+        <form id="contact-form">
+            <div class="input-group">
+                <input type="text" id="contact-name" placeholder="Contact Name" required>
+                <input type="tel" id="contact-phone" placeholder="Phone Number" required>
+            </div>
+            <button type="submit">Add Contact</button>
+        </form>
+        <ul id="contact-list"></ul>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
