@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', function() {
 let voiceDetectionActive = false;
 let recognition = null;
 
-document.getElementById('voice-agent-button').addEventListener('click', function() {
+document.getElementById('voice-detect-button').addEventListener('click', function() {
     const statusDiv = document.getElementById('status');
     statusDiv.textContent = 'Voice Agent activated...';
 
@@ -115,14 +115,14 @@ document.getElementById('voice-detect-button').addEventListener('click', functio
 
 document.getElementById('police-button').addEventListener('click', function() {
     const statusDiv = document.getElementById('status');
-    statusDiv.textContent = 'Notifying police...';
+    statusDiv.textContent = 'Getting location for police notification...';
     console.log('Police button clicked');
 
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(function(position) {
             const lat = position.coords.latitude;
             const lng = position.coords.longitude;
-            const location = `${lat}, ${lng}`;
+            const location = `${lat},${lng}`;
             console.log('Police location obtained:', location);
 
             fetch('/call_police', {
@@ -147,24 +147,164 @@ document.getElementById('police-button').addEventListener('click', function() {
             });
         }, function(error) {
             console.error('Police location error:', error);
-            statusDiv.textContent = 'Error getting location: ' + error.message;
+            // Fallback to demo location
+            const location = "12.9716,77.5946";
+            console.log('Using fallback location:', location);
+            fetch('/call_police', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ location: location }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                statusDiv.innerHTML = `${data.status} (Demo Location)<br><a href="${data.maps_link}" target="_blank">📍 View Location on Maps</a>`;
+                showNotification('Police Notified', data.status);
+            })
+            .catch(error => {
+                statusDiv.textContent = 'Error notifying police: ' + error.message;
+            });
         });
     } else {
-        statusDiv.textContent = 'Geolocation is not supported.';
+        // Fallback to demo location
+        const location = "12.9716,77.5946";
+        console.log('Geolocation not supported, using fallback location:', location);
+        fetch('/call_police', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ location: location }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            statusDiv.innerHTML = `${data.status} (Demo Location)<br><a href="${data.maps_link}" target="_blank">📍 View Location on Maps</a>`;
+            showNotification('Police Notified', data.status);
+        })
+        .catch(error => {
+            statusDiv.textContent = 'Error notifying police: ' + error.message;
+        });
+    }
+});
+
+let liveLocationActive = false;
+let liveLocationInterval = null;
+let currentSessionId = null;
+
+document.getElementById('live-location-button').addEventListener('click', function() {
+    const statusDiv = document.getElementById('status');
+    const button = document.getElementById('live-location-button');
+
+    if (!liveLocationActive) {
+        // Start live location sharing
+        statusDiv.textContent = 'Starting live location sharing...';
+        console.log('Starting live location sharing');
+
+        // Generate a session ID
+        currentSessionId = 'session_' + Date.now();
+
+        // Start session
+        fetch('/start_live_location', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ session_id: currentSessionId, duration: 30 }), // 30 minutes
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('Live location started:', data);
+            liveLocationActive = true;
+            button.textContent = '🔴 Stop Live Location';
+            button.style.backgroundColor = '#ff4444';
+            statusDiv.textContent = 'Live location sharing active - Contacts notified';
+
+            // Start updating location every 30 seconds
+            liveLocationInterval = setInterval(() => {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(position => {
+                        const lat = position.coords.latitude;
+                        const lng = position.coords.longitude;
+                        const location = `${lat},${lng}`;
+
+                        fetch('/update_live_location', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ session_id: currentSessionId, location: location }),
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            console.log('Location updated:', data);
+                        })
+                        .catch(error => {
+                            console.error('Update location error:', error);
+                        });
+                    }, error => {
+                        console.error('Geolocation error during update:', error);
+                        // Use fallback location
+                        const location = "12.9716,77.5946";
+                        fetch('/update_live_location', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({ session_id: currentSessionId, location: location }),
+                        });
+                    });
+                }
+            }, 30000); // Update every 30 seconds
+        })
+        .catch(error => {
+            console.error('Start live location error:', error);
+            statusDiv.textContent = 'Error starting live location sharing';
+        });
+    } else {
+        // Stop live location sharing
+        statusDiv.textContent = 'Stopping live location sharing...';
+        console.log('Stopping live location sharing');
+
+        fetch('/stop_live_location', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ session_id: currentSessionId }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('Live location stopped:', data);
+            liveLocationActive = false;
+            if (liveLocationInterval) {
+                clearInterval(liveLocationInterval);
+                liveLocationInterval = null;
+            }
+            button.textContent = '📍 Start Live Location';
+            button.style.backgroundColor = '';
+            statusDiv.textContent = 'Live location sharing stopped';
+            currentSessionId = null;
+        })
+        .catch(error => {
+            console.error('Stop live location error:', error);
+            statusDiv.textContent = 'Error stopping live location sharing';
+        });
     }
 });
 
 document.getElementById('sos-button').addEventListener('click', function() {
+    alert('SOS button clicked');
     const statusDiv = document.getElementById('status');
-    statusDiv.textContent = 'Getting location...';
+    statusDiv.textContent = 'Getting location for SOS alert...';
     console.log('SOS button clicked');
 
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(function(position) {
             const lat = position.coords.latitude;
             const lng = position.coords.longitude;
-            const location = `${lat}, ${lng}`;
-            console.log('Location obtained:', location);
+            const location = `${lat},${lng}`;
+            console.log('SOS location obtained:', location);
 
             fetch('/sos', {
                 method: 'POST',
@@ -187,11 +327,45 @@ document.getElementById('sos-button').addEventListener('click', function() {
                 statusDiv.textContent = 'Error sending SOS: ' + error.message;
             });
         }, function(error) {
-            console.error('Location error:', error);
-            statusDiv.textContent = 'Error getting location: ' + error.message;
+            console.error('SOS location error:', error);
+            // Fallback to demo location
+            const location = "12.9716,77.5946";
+            console.log('Using fallback location:', location);
+            fetch('/sos', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ location: location }),
+            })
+            .then(response => response.json())
+            .then(data => {
+                statusDiv.textContent = data.status + ' (Demo Location)';
+                showNotification('SOS Alert Sent', data.status);
+            })
+            .catch(error => {
+                statusDiv.textContent = 'Error sending SOS: ' + error.message;
+            });
         });
     } else {
-        statusDiv.textContent = 'Geolocation is not supported by this browser.';
+        // Fallback to demo location
+        const location = "12.9716,77.5946";
+        console.log('Geolocation not supported, using fallback location:', location);
+        fetch('/sos', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ location: location }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            statusDiv.textContent = data.status + ' (Demo Location)';
+            showNotification('SOS Alert Sent', data.status);
+        })
+        .catch(error => {
+            statusDiv.textContent = 'Error sending SOS: ' + error.message;
+        });
     }
 });
 

@@ -167,6 +167,20 @@ button:active {
     box-shadow: 0 12px 35px rgba(255, 167, 38, 0.4);
 }
 
+#live-location-button {
+    background: linear-gradient(135deg, #2ed573 0%, #1e90ff 100%);
+    box-shadow: 0 8px 25px rgba(46, 213, 115, 0.3);
+}
+
+#live-location-button:hover {
+    box-shadow: 0 12px 35px rgba(46, 213, 115, 0.4);
+}
+
+#live-location-button[style*="background-color: #ff4444"] {
+    background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%) !important;
+    animation: pulse 1.5s infinite;
+}
+
 #voice-detect-button[style*="background-color: #ff4444"] {
     background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%) !important;
     animation: pulse 1.5s infinite;
