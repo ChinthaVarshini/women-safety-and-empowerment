@@ -125,7 +125,7 @@ document.getElementById('police-button').addEventListener('click', function() {
             const location = `${lat},${lng}`;
             console.log('Police location obtained:', location);
 
-            fetch('/call_police', {
+            fetch('https://women-safety-and-empowerment-1.onrender.com/call_police', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -150,7 +150,7 @@ document.getElementById('police-button').addEventListener('click', function() {
             // Fallback to demo location
             const location = "12.9716,77.5946";
             console.log('Using fallback location:', location);
-            fetch('/call_police', {
+            fetch('https://women-safety-and-empowerment-1.onrender.com/call_police', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -205,7 +205,7 @@ document.getElementById('live-location-button').addEventListener('click', functi
         currentSessionId = 'session_' + Date.now();
 
         // Start session
-        fetch('/start_live_location', {
+        fetch('https://women-safety-and-empowerment-1.onrender.com/start_live_location', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -228,7 +228,7 @@ document.getElementById('live-location-button').addEventListener('click', functi
                         const lng = position.coords.longitude;
                         const location = `${lat},${lng}`;
 
-                        fetch('/update_live_location', {
+                        fetch('https://women-safety-and-empowerment-1.onrender.com/update_live_location', {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
